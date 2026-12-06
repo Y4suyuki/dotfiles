@@ -2,8 +2,15 @@
   description = "HERP codex darwin system";
 
   inputs = {
-    codex.url = "github:herp-inc-hq/codex/release-25.11";
-    home-manager.url = "github:nix-community/home-manager/release-25.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+
+    darwin = {
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    codex.url = "github:herp-inc-hq/codex/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "codex/nixpkgs";
     hunk = {
       url = "github:modem-dev/hunk";
@@ -11,9 +18,9 @@
     skills-catalog.url = "path:./skills";
   };
 
-  outputs = inputs@{ self, codex, home-manager, ... }:
+  outputs = inputs@{ self, nixpkgs, codex, darwin, home-manager, ... }:
   {
-    darwinConfigurations."GTPC25021" = codex.inputs.nix-darwin.lib.darwinSystem {
+    darwinConfigurations."GTPC25021" = darwin.lib.darwinSystem {
       modules = [
         codex.darwinModules.default
         home-manager.darwinModules.home-manager
@@ -31,7 +38,7 @@
               codex.homeModules.default
             ];
             programs.hunk.enable = true;
-            home.stateVersion = "25.11";
+            home.stateVersion = "26.05";
           };
           home-manager.backupFileExtension = "backup";
         }
@@ -46,9 +53,11 @@
 
             brews = [
               "cowsay"
+              "llama.cpp"
             ];
             casks = [
               "blackhole-2ch"
+              "azookey"
             ];
           };
           # enable nix in zsh and bash

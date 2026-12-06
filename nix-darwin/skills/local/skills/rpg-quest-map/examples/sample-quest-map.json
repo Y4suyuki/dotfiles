@@ -1,0 +1,92 @@
+{
+  "project": {
+    "name": "Sample App — Dungeon & Overworld Map",
+    "subtitle": "Portable Quest Map Example · Click nodes or use Arrow keys / WASD",
+    "defaultTheme": "dungeon",
+    "stats": [
+      { "label": "Cleared", "value": "1 / 4", "tone": "success" },
+      { "label": "Active", "value": "APP-12", "tone": "error" }
+    ]
+  },
+  "regions": [
+    { "id": "entry", "name": "ENTRANCE HALL", "x": 28, "y": 460 },
+    { "id": "core", "name": "CORE CHAMBERS", "x": 295, "y": 460 },
+    { "id": "boss", "name": "BOSS SANCTUM", "x": 575, "y": 460 }
+  ],
+  "nodes": [
+    {
+      "id": "APP-01",
+      "rpgName": "Schema Vault",
+      "title": "Define core database schema & migrations",
+      "region": "Entrance Hall",
+      "status": "done",
+      "statusLabel": "Done",
+      "priority": "High",
+      "category": "linear",
+      "sprite": "castle",
+      "x": 120,
+      "y": 280,
+      "url": "https://linear.app/example/issue/APP-01",
+      "summary": "Initial tables and migration pipeline are deployed and verified.",
+      "objectives": ["Create initial SQL migrations", "Add CI schema check"],
+      "note": "Cleared!"
+    },
+    {
+      "id": "APP-12",
+      "rpgName": "Auth Crypt",
+      "title": "Implement OAuth2 login & session refresh",
+      "region": "Core Chambers",
+      "status": "active",
+      "statusLabel": "In Progress (High)",
+      "priority": "High",
+      "category": "linear",
+      "sprite": "dungeon",
+      "x": 340,
+      "y": 240,
+      "url": "https://linear.app/example/issue/APP-12",
+      "summary": "Wire OAuth2 callback, secure HttpOnly cookies, and refresh token rotation.",
+      "objectives": ["Implement OAuth callback route", "Add token refresh middleware", "Write integration tests"],
+      "note": "Blocks user-scoped API endpoints."
+    },
+    {
+      "id": "APP-15",
+      "rpgName": "Metrics Watchtower",
+      "title": "Add OpenTelemetry tracing & error alerts",
+      "region": "Core Chambers",
+      "status": "todo",
+      "statusLabel": "Todo",
+      "priority": "Medium",
+      "category": "linear",
+      "sprite": "watchtower",
+      "x": 360,
+      "y": 385,
+      "url": "https://linear.app/example/issue/APP-15",
+      "summary": "Instrument API handlers with traces and latency dashboards.",
+      "objectives": ["Export OTLP spans", "Configure P95 latency alert"],
+      "note": "Side quest — can be tackled in parallel."
+    },
+    {
+      "id": "REL-1",
+      "rpgName": "Launch Dragon",
+      "title": "Public v1.0 launch & load test",
+      "region": "Boss Sanctum",
+      "status": "milestone",
+      "statusLabel": "Boss Milestone",
+      "priority": "Future",
+      "category": "roadmap",
+      "sprite": "boss",
+      "x": 620,
+      "y": 240,
+      "url": null,
+      "summary": "Run load tests, finalize runbook, and open public registration.",
+      "objectives": ["Pass 500 RPS load test", "Publish changelog & docs"],
+      "note": "Unlocks once APP-12 and APP-15 are cleared."
+    }
+  ],
+  "edges": [
+    { "from": "APP-01", "to": "APP-12", "style": "solid" },
+    { "from": "APP-01", "to": "APP-15", "style": "solid" },
+    { "from": "APP-12", "to": "REL-1", "style": "dashed" },
+    { "from": "APP-15", "to": "REL-1", "style": "dashed" }
+  ]
+}

@@ -29,6 +29,7 @@
       "cosense"
       "i-have-adhd"
       "pr-brief"
+      "rpg-quest-map"
       "y4suyuki-mode"
     ];
 

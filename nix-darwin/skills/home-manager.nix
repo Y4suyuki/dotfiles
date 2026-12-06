@@ -47,6 +47,12 @@
       dest = ".claude/skills";
       structure = "link";
     };
+
+    targets.antigravity = {
+      enable = true;
+      dest = ".gemini/config/skills";
+      structure = "link";
+    };
   };
 
   # pstack skills use Cursor tool names. Claude Code maps them with this

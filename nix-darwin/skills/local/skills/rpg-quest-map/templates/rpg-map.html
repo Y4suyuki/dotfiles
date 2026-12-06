@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>__PAGE_TITLE__</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--background, #0b1120);
+      color: var(--foreground, #e2e8f0);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card, #111827);
+      border: 1px solid var(--border, #263248);
+      border-radius: 12px;
+    }
+    .hud {
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hud-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .badge-box {
+      width: 40px; height: 40px; flex-shrink: 0;
+      border-radius: 8px;
+      background: var(--content, #0f172a);
+      border: 1px solid var(--border, #263248);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hud-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .hud-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted-foreground, #94a3b8); }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .stat-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--content, #0f172a);
+      border: 1px solid var(--border, #263248);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    .stat-pill .lbl { color: var(--muted-foreground, #94a3b8); margin-right: 4px; }
+    .tone-success { color: var(--success, #34d399); font-weight: 700; }
+    .tone-warning { color: var(--warning, #fbbf24); font-weight: 700; }
+    .tone-error { color: var(--error, #fb7185); font-weight: 700; }
+    .tone-neutral { color: var(--foreground, #e2e8f0); font-weight: 700; }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .filters {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap;
+    }
+    .btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border, #263248);
+      background: var(--card, #111827);
+      color: var(--foreground, #e2e8f0);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--primary, #38bdf8); }
+    .btn.active {
+      background: var(--primary, #38bdf8);
+      border-color: var(--primary, #38bdf8);
+      color: var(--primary-foreground, #0f172a);
+      font-weight: 600;
+    }
+    .legend {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+      font-size: 12px; color: var(--muted-foreground, #94a3b8);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; margin-right: 5px; vertical-align: middle; }
+    .dot-done { background: #10b981; }
+    .dot-active { background: #f43f5e; }
+    .dot-todo { background: #f59e0b; }
+    .dot-roadmap { background: #38bdf8; }
+    .dot-milestone { background: #a78bfa; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (min-width: 960px) {
+      .grid { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+    }
+    .map-card { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .canvas-scroll {
+      width: 100%; overflow-x: auto; border-radius: 8px;
+      border: 1px solid var(--border, #263248);
+    }
+    canvas.pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+    #worldMap { width: 100%; height: auto; min-width: 560px; cursor: pointer; }
+    .map-footer {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      padding: 0 4px; font-size: 12px; color: var(--muted-foreground, #94a3b8);
+    }
+    .side { display: flex; flex-direction: column; gap: 12px; }
+    .detail { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .muted { color: var(--muted-foreground, #94a3b8); }
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 9px;
+      border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-done { background: rgba(16,185,129,0.14); color: #34d399; border-color: rgba(16,185,129,0.35); }
+    .badge-active { background: rgba(244,63,94,0.14); color: #fb7185; border-color: rgba(244,63,94,0.35); }
+    .badge-todo { background: rgba(245,158,11,0.14); color: #fbbf24; border-color: rgba(245,158,11,0.35); }
+    .badge-roadmap { background: rgba(56,189,248,0.14); color: #38bdf8; border-color: rgba(56,189,248,0.35); }
+    .badge-milestone { background: rgba(167,139,250,0.14); color: #c4b5fd; border-color: rgba(167,139,250,0.35); }
+
+    .obj-list { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+    .obj-list li { display: flex; gap: 6px; align-items: flex-start; }
+    .note-box {
+      padding: 8px 10px; border-radius: 8px;
+      background: var(--content, #0f172a);
+      border: 1px solid var(--border, #263248);
+      font-size: 12px; color: var(--muted-foreground, #94a3b8);
+    }
+    .link-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 8px;
+      background: var(--primary, #38bdf8); color: var(--primary-foreground, #0f172a);
+      font-size: 12px; font-weight: 600; text-decoration: none;
+    }
+    .link-btn:hover { opacity: 0.9; }
+    .log-card { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .log-list { display: flex; flex-direction: column; gap: 6px; max-height: 290px; overflow-y: auto; padding-right: 2px; }
+    .quest-btn {
+      width: 100%; text-align: left; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid var(--border, #263248);
+      background: var(--content, #0f172a);
+      color: var(--foreground, #e2e8f0);
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .quest-btn:hover { border-color: var(--primary, #38bdf8); }
+    .quest-btn[data-active="true"] {
+      border-color: var(--primary, #38bdf8);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .q-text { min-width: 0; }
+    .q-top { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .q-sub { font-size: 12px; color: var(--muted-foreground, #94a3b8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="card hud">
+      <div class="hud-left">
+        <div class="badge-box">
+          <canvas id="heroBadge" width="32" height="32" class="pixelated" style="width:32px;height:32px;"></canvas>
+        </div>
+        <div style="min-width:0;">
+          <h1 id="projName" class="hud-title"></h1>
+          <p id="projSub" class="hud-sub"></p>
+        </div>
+      </div>
+      <div id="statsBar" class="stats"></div>
+    </header>
+
+    <div class="toolbar">
+      <div id="filterBar" class="filters"></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button id="themeToggle" class="btn" title="Switch Overworld / Dungeon visuals">Theme: Overworld</button>
+        <div class="legend">
+          <span><span class="dot dot-done"></span>Done</span>
+          <span><span class="dot dot-active"></span>Active</span>
+          <span><span class="dot dot-todo"></span>Todo</span>
+          <span><span class="dot dot-roadmap"></span>Planned</span>
+          <span><span class="dot dot-milestone"></span>Unlock</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card map-card">
+        <div class="canvas-scroll">
+          <canvas id="worldMap" width="768" height="480" class="pixelated"></canvas>
+        </div>
+        <div class="map-footer">
+          <span id="heroLocationText"></span>
+          <span>Click any landmark or use Arrow keys / WASD</span>
+        </div>
+      </section>
+
+      <aside class="side">
+        <div id="questDetail" class="card detail"></div>
+        <div class="card log-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Quest Log</span>
+            <span id="questCount" class="mono muted" style="font-size:12px;"></span>
+          </div>
+          <div id="questList" class="log-list"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const MAP_DATA = /*__QUEST_MAP_DATA__*/{};
+
+    // =========================================================================
+    // PIXEL ART SPRITE LIBRARY (12x12)
+    // =========================================================================
+    const PALETTES = {
+      hero: { '.': null, K: '#1e1b2e', H: '#3b82f6', S: '#fde68a', C: '#ef4444', T: '#2563eb', B: '#78350f', G: '#facc15' },
+      castle: { '.': null, K: '#1e293b', S: '#cbd5e1', D: '#94a3b8', F: '#10b981', W: '#fef08a', B: '#475569' },
+      tower: { '.': null, K: '#1e293b', S: '#e2e8f0', D: '#94a3b8', F: '#10b981', W: '#fde047', R: '#059669' },
+      dungeon: { '.': null, K: '#18181b', S: '#52525b', D: '#3f3f46', F: '#f43f5e', O: '#fb923c', Y: '#fde047', P: '#9f1239' },
+      forge: { '.': null, K: '#1c1917', S: '#78716c', R: '#b45309', O: '#f59e0b', Y: '#fef08a', D: '#44403c' },
+      shrine: { '.': null, K: '#1e293b', R: '#dc2626', W: '#f8fafc', G: '#f59e0b', D: '#991b1b' },
+      watchtower: { '.': null, K: '#1e293b', S: '#cbd5e1', B: '#0ea5e9', Y: '#fde047', D: '#64748b' },
+      bridge: { '.': null, K: '#292524', W: '#d97706', L: '#fbbf24', B: '#38bdf8', D: '#92400e' },
+      citadel: { '.': null, K: '#1e1b4b', S: '#c7d2fe', D: '#818cf8', G: '#fbbf24', R: '#6366f1' },
+      spire: { '.': null, K: '#1e1b4b', C: '#38bdf8', L: '#bae6fd', P: '#a855f7', W: '#ffffff' },
+      locked: { '.': null, K: '#1f2937', S: '#9ca3af', D: '#6b7280', P: '#a78bfa', Y: '#fde047' },
+      port: { '.': null, K: '#1e293b', W: '#ffffff', R: '#f43f5e', B: '#b45309', D: '#78350f', S: '#38bdf8' },
+      boss: { '.': null, K: '#18181b', R: '#dc2626', O: '#f97316', Y: '#fde047', P: '#7e22ce', W: '#ffffff' },
+      chest: { '.': null, K: '#1c1917', B: '#b45309', D: '#78350f', G: '#facc15', Y: '#fef08a' }
+    };
+
+    const SPRITES = {
+      hero1: [
+        "....HHHH....","...HHHHHH...","...HSSSSK...","...SKSSKS...",
+        "....SSSS....","..CCCTTTCC..","..CTTTTTTC..","...TTTTTT...",
+        "...TGGGGT...","...TT..TT...","..BB....BB..","............"
+      ],
+      hero2: [
+        "............","....HHHH....","...HHHHHH...","...HSSSSK...",
+        "...SKSSKS...","....SSSS....","..CCCTTTCC..","..CTTTTTTC...",
+        "...TGGGGT...","....TTTT....","...BB..BB...","............"
+      ],
+      castle: [
+        ".....FF.....",".....FFF....",".K.K.KK.K.K.",".KSKSKSKSKK.",
+        ".KSSSSSSSSK.",".KSWDSSWDSK.",".KSSSSSSSSK.",".KSSKKKKSSK.",
+        ".KSSKBBKSSK.",".KSSKBBKSSK.",".KKKKKKKKKK.","............"
+      ],
+      tower: [
+        ".....FF.....","....RRRR....","...RRRRRR...","...KSSSSK...",
+        "...KSWWSK...","...KSSSSK...","...KSDDSK...","...KSSSSK...",
+        "..KKSDDSKK..","..KSSKKSSK..","..KKKKKKKK..","............"
+      ],
+      dungeon: [
+        ".....YY.....","....FOOF....","..K.KFFK.K..",".KKSDDDDSKK.",
+        ".KSDDDDDDSK.",".KSDFYYFDSK.",".KSDKKKKDSK.",".KSDKPPKDSK.",
+        ".KSDKPPKDSK.",".KSDKPPKDSK.",".KKKKKKKKKK.","............"
+      ],
+      forge: [
+        ".......SS...","......SS....","...RRRRRR...","..RRRRRRRR..",
+        ".KDDDDDDDDK.",".KDSSKKSSDK.",".KDKKOOKKDK.",".KDKOYYOKDK.",
+        ".KDDKYYKDDK.",".KDDDDDDDDK.",".KKKKKKKKKK.","............"
+      ],
+      shrine: [
+        ".RRRRRRRRRR.","..DDDDDDDD..","...RR..RR...",".RRRRRRRRRR.",
+        "...RR..RR...","...WW..WW...","...WWGGWW...","...WW..WW...",
+        "...RR..RR...","..KKK..KKK..",".KKKKKKKKKK.","............"
+      ],
+      watchtower: [
+        ".....YY.....","....BBBB....","...KBBBBK...","...KSYYSK...",
+        "...KSSSSK...","...KSDDSK...","...KSSSSK...","...KSDDSK...",
+        "..KSSKKSSK..","..KSSKKSSK..","..KKKKKKKK..","............"
+      ],
+      bridge: [
+        "............","............","..K......K..",".KLLLLLLLLK.",
+        ".KWWWWWWWWK.",".KDDDDDDDDK.",".K.KK..KK.K.","BBBBBBBBBBBB",
+        "BB.BBBBB.BBB","BBBBBBBBBBBB","............","............"
+      ],
+      citadel: [
+        ".....GG.....","....RRRR....","..R.RRRR.R..",".KKSSSSSSKK.",
+        ".KSDSSSDSKK.",".KSSGKKGSSK.",".KSSSSSSSSK.",".KSDKKKKDSK.",
+        ".KSDKDDKDSK.",".KSDKDDKDSK.",".KKKKKKKKKK.","............"
+      ],
+      spire: [
+        ".....WW.....","....WCCW....","....CCCC....","...CCLLCC...",
+        "...CPPPPC...","..CCLLLLCC..","..CCPPPPCC..","..KCCCCCCK..",
+        "..KCCWWCCK..",".KKCCCCCCKK.",".KKKKKKKKKK.","............"
+      ],
+      locked: [
+        ".....PP.....","....PPPP....",".K.K.KK.K.K.",".KSSSSSSSSK.",
+        ".KSDDDDDDSK.",".KSSYYYYSSK.",".KSSYKKYSSK.",".KSSYYYYSSK.",
+        ".KSDDDDDDSK.",".KSSSSSSSSK.",".KKKKKKKKKK.","............"
+      ],
+      port: [
+        "......R.....",".....RWW....",".....WWWW...",".....WWWWW..",
+        ".....WWWW...",".....B......",".KBBBBBBBBK.","..KDDDDDDK..",
+        "SSSSSSSSSSSS","SS.SSSSS.SSS","SSSSSSSSSSSS","............"
+      ],
+      boss: [
+        "..R......R..",".KRR....RRK.","..KRRRRRRK..",".KKRPPPPPRKK",
+        ".KRPYPPYPRK.",".KRRRRRRRRK.","..KRWKKWRK..","..KROOOORK..",
+        "...KYYYYK...","..KKRRRRKK..",".KKK....KKK.","............"
+      ],
+      chest: [
+        "............","............",".KKKKKKKKKK.",".KBBBBBBBBK.",
+        ".KGGGGGGGGK.",".KBBGYYGBBK.",".KDDDDDDDDK.",".KDDDDDDDDK.",
+        ".KDDDDDDDDK.",".KKKKKKKKKK.","............","............"
+      ]
+    };
+
+    function drawSprite(ctx, grid, palette, cx, cy, scale = 3) {
+      if (!grid || !palette) return;
+      const w = grid[0].length * scale;
+      const h = grid.length * scale;
+      const ox = Math.round(cx - w / 2);
+      const oy = Math.round(cy - h / 2);
+      for (let r = 0; r < grid.length; r++) {
+        for (let c = 0; c < grid[r].length; c++) {
+          const col = palette[grid[r][c]];
+          if (!col) continue;
+          ctx.fillStyle = col;
+          ctx.fillRect(ox + c * scale, oy + r * scale, scale, scale);
+        }
+      }
+    }
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    const QUESTS = MAP_DATA.nodes || [];
+    const EDGES = MAP_DATA.edges || [];
+    const REGIONS = MAP_DATA.regions || [];
+    const PROJECT = MAP_DATA.project || { name: "Quest Map", subtitle: "", stats: [] };
+
+    let mapTheme = PROJECT.defaultTheme === "dungeon" ? "dungeon" : "overworld";
+    let activeFilter = "all";
+    let hoveredId = null;
+    let tick = 0;
+
+    const initialNode = QUESTS.find(q => q.status === "active") || QUESTS[0] || { id: "", x: 384, y: 240 };
+    let selectedId = initialNode.id;
+
+    const hero = {
+      x: initialNode.x - 24,
+      y: initialNode.y + 14,
+      targetX: initialNode.x - 24,
+      targetY: initialNode.y + 14,
+      walking: false
+    };
+
+    const canvas = document.getElementById("worldMap");
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    const badgeCanvas = document.getElementById("heroBadge");
+    const badgeCtx = badgeCanvas.getContext("2d");
+    badgeCtx.imageSmoothingEnabled = false;
+
+    // Populate HUD
+    document.getElementById("projName").textContent = PROJECT.name || "RPG Quest Map";
+    document.getElementById("projSub").textContent = PROJECT.subtitle || "Click landmarks or use Arrow keys / WASD";
+    const statsBar = document.getElementById("statsBar");
+    (PROJECT.stats || []).forEach(s => {
+      const div = document.createElement("div");
+      div.className = "stat-pill";
+      div.innerHTML = `<span class="lbl">${escapeHtml(s.label)}:</span><span class="tone-${escapeHtml(s.tone || "neutral")}">${escapeHtml(s.value)}</span>`;
+      statsBar.appendChild(div);
+    });
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    // Auto-build filters if omitted
+    const FILTERS = (MAP_DATA.filters && MAP_DATA.filters.length) ? MAP_DATA.filters : (() => {
+      const cats = [...new Set(QUESTS.map(q => q.category).filter(Boolean))];
+      const base = [
+        { id: "all", label: `All (${QUESTS.length})` },
+        { id: "active", label: "Active / Todo" },
+        { id: "done", label: "Cleared" }
+      ];
+      cats.forEach(c => base.push({ id: `cat:${c}`, label: c.charAt(0).toUpperCase() + c.slice(1) }));
+      return base;
+    })();
+
+    function visibleQuests() {
+      return QUESTS.filter(q => {
+        if (activeFilter === "all") return true;
+        if (activeFilter === "active") return q.status === "active" || q.status === "todo";
+        if (activeFilter === "done") return q.status === "done";
+        if (activeFilter.startsWith("cat:")) return q.category === activeFilter.slice(4);
+        return q.category === activeFilter || q.status === activeFilter;
+      });
+    }
+
+    function renderFilters() {
+      const bar = document.getElementById("filterBar");
+      bar.innerHTML = FILTERS.map(f =>
+        `<button data-filter="${escapeHtml(f.id)}" class="btn ${f.id === activeFilter ? "active" : ""}">${escapeHtml(f.label)}</button>`
+      ).join("");
+      bar.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.dataset.filter;
+          renderFilters();
+          renderList();
+        });
+      });
+    }
+
+    const themeToggle = document.getElementById("themeToggle");
+    function syncThemeBtn() {
+      themeToggle.textContent = mapTheme === "dungeon" ? "Theme: Dungeon" : "Theme: Overworld";
+    }
+    themeToggle.addEventListener("click", () => {
+      mapTheme = mapTheme === "dungeon" ? "overworld" : "dungeon";
+      syncThemeBtn();
+    });
+    syncThemeBtn();
+
+    // =========================================================================
+    // RENDERING: OVERWORLD & DUNGEON THEMES
+    // =========================================================================
+    const TREES = [[42,320],[64,288],[160,425],[305,420],[60,145],[148,85],[270,95],[390,385],[540,390],[520,105]];
+    const MOUNTAINS = [[75,70],[120,58],[320,62],[365,74],[485,68]];
+    const TORCHES = [[40,44],[240,44],[440,44],[680,44],[40,436],[380,436],[720,436]];
+
+    function drawOverworldBackground(W, H) {
+      const isLight = document.documentElement.classList.contains("light");
+      const grass = isLight ? "#86b86b" : "#3b6e4c";
+      const grassAlt = isLight ? "#7aa960" : "#346344";
+      const water = isLight ? "#3b82c4" : "#1e4b7a";
+      const wave = isLight ? "#60a5fa" : "#38bdf8";
+      const sand = isLight ? "#e2c78a" : "#9a8255";
+
+      ctx.fillStyle = grass;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = grassAlt;
+      for (let gx = 0; gx < W; gx += 32) {
+        for (let gy = 0; gy < H; gy += 32) {
+          if (((gx / 32) + (gy / 32)) % 2 === 0) ctx.fillRect(gx, gy, 32, 32);
+        }
+      }
+      // Subtle eastern coast
+      ctx.fillStyle = sand;
+      ctx.fillRect(700, 0, 68, H);
+      ctx.fillStyle = water;
+      ctx.fillRect(714, 0, 54, H);
+      ctx.fillStyle = wave;
+      const wo = Math.floor(tick / 18) % 2 === 0 ? 0 : 6;
+      [60, 150, 250, 350, 420].forEach(wy => ctx.fillRect(724 + wo, wy, 16, 3));
+
+      // Mountains & Trees
+      MOUNTAINS.forEach(([mx, my]) => {
+        ctx.fillStyle = isLight ? "#7d8597" : "#4b5563";
+        ctx.fillRect(mx - 18, my + 6, 36, 12);
+        ctx.fillRect(mx - 12, my - 4, 24, 10);
+        ctx.fillRect(mx - 6, my - 12, 12, 8);
+        ctx.fillStyle = isLight ? "#f1f5f9" : "#cbd5e1";
+        ctx.fillRect(mx - 6, my - 12, 12, 5);
+      });
+      TREES.forEach(([tx, ty]) => {
+        ctx.fillStyle = isLight ? "#6b4423" : "#52351b";
+        ctx.fillRect(tx - 3, ty + 6, 6, 8);
+        ctx.fillStyle = isLight ? "#2f6b3a" : "#1d452c";
+        ctx.fillRect(tx - 10, ty - 2, 20, 10);
+        ctx.fillStyle = isLight ? "#499153" : "#2e6b43";
+        ctx.fillRect(tx - 7, ty - 10, 14, 10);
+      });
+    }
+
+    function drawDungeonBackground(W, H) {
+      // Stone floor tiles
+      ctx.fillStyle = "#1c1f2b";
+      ctx.fillRect(0, 0, W, H);
+      for (let gx = 0; gx < W; gx += 32) {
+        for (let gy = 0; gy < H; gy += 32) {
+          ctx.fillStyle = ((gx / 32) + (gy / 32)) % 2 === 0 ? "#232736" : "#1e2230";
+          ctx.fillRect(gx + 1, gy + 1, 30, 30);
+        }
+      }
+      // Dungeon brick perimeter walls
+      ctx.fillStyle = "#0f111a";
+      ctx.fillRect(0, 0, W, 28);
+      ctx.fillRect(0, H - 20, W, 20);
+      ctx.fillRect(0, 0, 20, H);
+      ctx.fillRect(W - 20, 0, 20, H);
+      ctx.fillStyle = "#33394f";
+      for (let bx = 0; bx < W; bx += 24) {
+        ctx.fillRect(bx + 2, 4, 20, 10);
+        ctx.fillRect(bx + 10, 16, 20, 8);
+      }
+      // Subtle chamber glow under each node
+      QUESTS.forEach(q => {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.05)";
+        ctx.fillRect(q.x - 42, q.y - 34, 84, 72);
+      });
+      // Flickering wall torches
+      const flicker = Math.floor(tick / 10) % 2 === 0;
+      TORCHES.forEach(([tx, ty]) => {
+        ctx.fillStyle = flicker ? "rgba(251, 146, 60, 0.16)" : "rgba(250, 204, 21, 0.12)";
+        ctx.beginPath();
+        ctx.arc(tx, ty, flicker ? 26 : 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#78350f";
+        ctx.fillRect(tx - 2, ty + 2, 4, 8);
+        ctx.fillStyle = "#f97316";
+        ctx.fillRect(tx - 4, ty - 4, 8, 6);
+        ctx.fillStyle = "#fde047";
+        ctx.fillRect(tx - 2, ty - 6 + (flicker ? 0 : 1), 4, 4);
+      });
+    }
+
+    function drawWorld() {
+      const W = canvas.width, H = canvas.height;
+      if (mapTheme === "dungeon") drawDungeonBackground(W, H);
+      else drawOverworldBackground(W, H);
+
+      // Region labels
+      ctx.font = "bold 12px monospace";
+      ctx.fillStyle = mapTheme === "dungeon" ? "rgba(148, 163, 184, 0.4)" : "rgba(226, 232, 240, 0.45)";
+      ctx.textAlign = "left";
+      REGIONS.forEach(r => ctx.fillText(r.name, r.x, r.y));
+
+      // Roads / Corridors
+      const byId = Object.fromEntries(QUESTS.map(q => [q.id, q]));
+      EDGES.forEach(e => {
+        const a = byId[e.from], b = byId[e.to];
+        if (!a || !b) return;
+        ctx.save();
+        ctx.lineCap = "round";
+        if (e.style === "dashed") ctx.setLineDash([8, 8]);
+        ctx.strokeStyle = mapTheme === "dungeon" ? "#11131d" : "#6b5636";
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y + 8);
+        ctx.lineTo(b.x, b.y + 8);
+        ctx.stroke();
+
+        ctx.strokeStyle = mapTheme === "dungeon" ? "#475569" : "#b89b6a";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y + 8);
+        ctx.lineTo(b.x, b.y + 8);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Nodes
+      const visSet = new Set(visibleQuests().map(q => q.id));
+      QUESTS.forEach(q => {
+        const isVis = visSet.has(q.id);
+        const isSel = q.id === selectedId;
+        const isHov = q.id === hoveredId;
+        const ringColor =
+          q.status === "done" ? "#10b981" :
+          q.status === "active" ? "#f43f5e" :
+          q.status === "todo" ? "#f59e0b" :
+          q.status === "roadmap" ? "#38bdf8" : "#a78bfa";
+
+        ctx.save();
+        if (!isVis) ctx.globalAlpha = 0.25;
+
+        if (isSel || isHov || q.status === "active") {
+          const pulse = q.status === "active" ? Math.sin(tick * 0.14) * 3 : 0;
+          ctx.strokeStyle = ringColor;
+          ctx.lineWidth = isSel ? 3 : 2;
+          ctx.beginPath();
+          ctx.ellipse(q.x, q.y + 14, 22 + pulse, 10 + pulse * 0.4, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "rgba(0,0,0,0.32)";
+        ctx.beginPath();
+        ctx.ellipse(q.x, q.y + 15, 17, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const spKey = SPRITES[q.sprite] ? q.sprite : "castle";
+        drawSprite(ctx, SPRITES[spKey], PALETTES[spKey], q.x, q.y, 3);
+
+        if (q.status === "active") {
+          const bob = Math.round(Math.sin(tick * 0.16) * 4);
+          ctx.fillStyle = "#f43f5e";
+          ctx.fillRect(q.x - 8, q.y - 40 + bob, 16, 16);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 12px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("!", q.x, q.y - 28 + bob);
+        }
+
+        const label = `${q.id} · ${q.rpgName}`;
+        ctx.font = "bold 12px ui-monospace, SFMono-Regular, Menlo, monospace";
+        const tw = ctx.measureText(label).width;
+        const bx = Math.round(q.x - tw / 2 - 6);
+        const by = Math.round(q.y + 22);
+        ctx.fillStyle = isSel ? ringColor : "rgba(10, 15, 28, 0.88)";
+        ctx.fillRect(bx, by, Math.round(tw + 12), 18);
+        ctx.fillStyle = isSel ? "#0f172a" : "#f8fafc";
+        ctx.textAlign = "center";
+        ctx.fillText(label, q.x, by + 13);
+
+        ctx.restore();
+      });
+
+      // Hero movement & animation
+      const dx = hero.targetX - hero.x;
+      const dy = hero.targetY - hero.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 2) {
+        hero.walking = true;
+        hero.x += (dx / dist) * 3.4;
+        hero.y += (dy / dist) * 3.4;
+      } else {
+        hero.x = hero.targetX;
+        hero.y = hero.targetY;
+        hero.walking = false;
+      }
+      const hf = (hero.walking ? Math.floor(tick / 6) : Math.floor(tick / 24)) % 2 === 0 ? SPRITES.hero1 : SPRITES.hero2;
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.beginPath();
+      ctx.ellipse(hero.x, hero.y + 15, 11, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawSprite(ctx, hf, PALETTES.hero, hero.x, hero.y, 2.5);
+    }
+
+    function drawBadge() {
+      badgeCtx.clearRect(0, 0, 32, 32);
+      const hf = Math.floor(tick / 24) % 2 === 0 ? SPRITES.hero1 : SPRITES.hero2;
+      drawSprite(badgeCtx, hf, PALETTES.hero, 16, 16, 2);
+    }
+
+    function loop() {
+      tick++;
+      drawWorld();
+      if (tick % 12 === 0) drawBadge();
+      requestAnimationFrame(loop);
+    }
+
+    // =========================================================================
+    // INSPECTOR & LIST
+    // =========================================================================
+    function renderDetail() {
+      const q = QUESTS.find(item => item.id === selectedId) || QUESTS[0];
+      if (!q) return;
+      document.getElementById("heroLocationText").innerHTML =
+        `Hero is at: <strong>${escapeHtml(q.rpgName)} (${escapeHtml(q.id)})</strong>${q.region ? ` — ${escapeHtml(q.region)}` : ""}`;
+
+      const badgeCls = `badge-${["done","active","todo","roadmap","milestone"].includes(q.status) ? q.status : "todo"}`;
+      const linkHtml = q.url
+        ? `<a class="link-btn" href="${escapeHtml(q.url)}" target="_blank" rel="noopener noreferrer">Open ${escapeHtml(q.id)} ↗</a>`
+        : `<span class="stat-pill muted">Unfiled / Planned</span>`;
+
+      const objs = (q.objectives || []).map(o =>
+        `<li><span class="mono" style="color:var(--primary,#38bdf8);">${q.status === "done" ? "✓" : "▸"}</span><span>${escapeHtml(o)}</span></li>`
+      ).join("");
+
+      document.getElementById("questDetail").innerHTML = `
+        <div class="detail-head">
+          <div>
+            <div class="mono muted" style="font-size:12px;">${escapeHtml(q.id)}${q.region ? ` · ${escapeHtml(q.region)}` : ""}</div>
+            <h2 style="margin:2px 0 0;font-size:16px;font-weight:700;">${escapeHtml(q.rpgName)}</h2>
+          </div>
+          <span class="badge ${badgeCls}">${escapeHtml(q.statusLabel || q.status)}</span>
+        </div>
+        <div style="font-weight:600;font-size:14px;">${escapeHtml(q.title)}</div>
+        ${q.summary ? `<p class="muted" style="margin:0;font-size:12px;">${escapeHtml(q.summary)}</p>` : ""}
+        ${objs ? `<div style="border-top:1px solid var(--border,#263248);padding-top:8px;"><div class="muted" style="font-size:12px;font-weight:600;">Objectives</div><ul class="obj-list">${objs}</ul></div>` : ""}
+        ${q.note ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(q.note)}</div>` : ""}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;">
+          ${linkHtml}
+          <span class="mono muted" style="font-size:12px;">Priority: ${escapeHtml(q.priority || "Normal")}</span>
+        </div>
+      `;
+    }
+
+    function renderList() {
+      const list = visibleQuests();
+      document.getElementById("questCount").textContent = `${list.length} quests`;
+      const container = document.getElementById("questList");
+      container.innerHTML = list.map(q => `
+        <button data-id="${escapeHtml(q.id)}" data-active="${q.id === selectedId}" class="quest-btn">
+          <div class="q-text">
+            <div class="q-top"><span class="mono muted" style="margin-right:6px;">${escapeHtml(q.id)}</span>${escapeHtml(q.rpgName)}</div>
+            <div class="q-sub">${escapeHtml(q.title)}</div>
+          </div>
+          <span class="dot dot-${escapeHtml(q.status)}"></span>
+        </button>
+      `).join("");
+      container.querySelectorAll(".quest-btn").forEach(btn => {
+        btn.addEventListener("click", () => selectQuest(btn.dataset.id));
+      });
+    }
+
+    function selectQuest(id) {
+      const q = QUESTS.find(item => item.id === id);
+      if (!q) return;
+      selectedId = id;
+      hero.targetX = q.x - 24;
+      hero.targetY = q.y + 14;
+      renderDetail();
+      renderList();
+    }
+
+    function getCanvasPos(e) {
+      const r = canvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+    }
+    function hitTest(x, y) {
+      return QUESTS.find(q => Math.hypot(x - q.x, y - q.y) <= 28) || null;
+    }
+
+    canvas.addEventListener("mousemove", e => {
+      const hit = hitTest(...Object.values(getCanvasPos(e)));
+      hoveredId = hit ? hit.id : null;
+      canvas.style.cursor = hit ? "pointer" : "default";
+    });
+    canvas.addEventListener("click", e => {
+      const pos = getCanvasPos(e);
+      const hit = hitTest(pos.x, pos.y);
+      if (hit) selectQuest(hit.id);
+      else {
+        hero.targetX = Math.max(24, Math.min(canvas.width - 24, pos.x));
+        hero.targetY = Math.max(24, Math.min(canvas.height - 24, pos.y));
+      }
+    });
+    window.addEventListener("keydown", e => {
+      const step = 28;
+      if (e.key === "ArrowRight" || e.key === "d") hero.targetX = Math.min(canvas.width - 24, hero.targetX + step);
+      else if (e.key === "ArrowLeft" || e.key === "a") hero.targetX = Math.max(24, hero.targetX - step);
+      else if (e.key === "ArrowUp" || e.key === "w") hero.targetY = Math.max(24, hero.targetY - step);
+      else if (e.key === "ArrowDown" || e.key === "s") hero.targetY = Math.min(canvas.height - 24, hero.targetY + step);
+      else return;
+      e.preventDefault();
+      const near = hitTest(hero.targetX, hero.targetY);
+      if (near && near.id !== selectedId) {
+        selectedId = near.id;
+        renderDetail();
+        renderList();
+      }
+    });
+    window.addEventListener("themechange", drawWorld);
+
+    renderFilters();
+    drawBadge();
+    renderDetail();
+    renderList();
+    loop();
+  </script>
+</body>
+</html>

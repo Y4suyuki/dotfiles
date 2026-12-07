@@ -27,6 +27,7 @@
 
     skills.enable = [
       "cosense"
+      "cross-team-pm"
       "i-have-adhd"
       "pr-brief"
       "rpg-quest-map"

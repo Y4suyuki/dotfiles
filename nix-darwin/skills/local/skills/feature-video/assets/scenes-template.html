@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>{{機能名}} シーン</title>
+<style>
+  :root {
+    --blue: #3b82f6; --blue-50: #eff6ff; --blue-100: #dbeafe; --blue-700: #1d4ed8;
+    --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb; --gray-300: #d1d5db;
+    --gray-400: #9ca3af; --gray-500: #6b7280; --gray-700: #374151; --gray-900: #111827;
+    --red: #dc2626; --red-50: #fef2f2; --bg: #f1f5fb; --accent: #f59e0b;
+    --slack: #4a154b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #cbd5e1; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; color: var(--gray-900); }
+  .scene { width: 1920px; height: 1080px; background: var(--bg); position: relative; overflow: hidden; margin: 0 auto 40px; display: flex; flex-direction: column; }
+  .cap { padding: 64px 120px 0; }
+  .step { display: inline-block; font-size: 26px; font-weight: 700; color: var(--blue); background: var(--blue-100); border-radius: 999px; padding: 8px 24px; margin-bottom: 20px; }
+  .cap h2 { font-size: 60px; font-weight: 800; letter-spacing: .01em; }
+  .cap p { font-size: 32px; color: var(--gray-700); margin-top: 16px; line-height: 1.6; }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; gap: 64px; padding: 32px 120px 80px; }
+  .win { background: #fff; border-radius: 20px; box-shadow: 0 2px 0 var(--gray-200); border: 2px solid var(--gray-200); overflow: hidden; position: relative; }
+  .bar { height: 44px; background: var(--gray-100); display: flex; align-items: center; gap: 10px; padding: 0 18px; border-bottom: 2px solid var(--gray-200); }
+  .bar i { width: 14px; height: 14px; border-radius: 50%; background: var(--gray-300); display: block; }
+  .bar span { font-size: 18px; color: var(--gray-500); margin-left: 12px; }
+  .btn { white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; font-weight: 600; font-size: 22px; padding: 12px 28px; border: 2px solid var(--gray-300); background: #fff; color: var(--gray-900); }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.sm { font-size: 20px; padding: 8px 18px; }
+  .badge { display: inline-block; white-space: nowrap; flex-shrink: 0; font-size: 20px; font-weight: 600; border: 2px solid; border-radius: 999px; padding: 4px 16px; }
+  .b-blue { color: var(--blue-700); background: var(--blue-100); border-color: var(--blue-700); }
+  .b-gray { color: var(--gray-500); background: var(--gray-100); border-color: var(--gray-400); }
+  .hl { outline: 6px solid var(--accent); outline-offset: 6px; border-radius: 12px; }
+  .note { position: absolute; background: var(--accent); color: #fff; font-weight: 700; font-size: 26px; padding: 12px 24px; border-radius: 12px; white-space: nowrap; }
+  .ph { background: var(--gray-100); border-radius: 8px; height: 22px; }
+  .muted { color: var(--gray-500); }
+  /* detail mock */
+  .detail { width: 1200px; height: 640px; }
+  .detail .body { display: grid; grid-template-columns: 1fr 380px; height: calc(100% - 44px); }
+  .detail .main { padding: 36px 44px; display: flex; flex-direction: column; gap: 22px; }
+  .detail .side { border-left: 2px solid var(--gray-200); background: var(--gray-50); padding: 32px; display: flex; flex-direction: column; gap: 16px; }
+  .head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 22px; border-bottom: 2px solid var(--gray-300); }
+  .head h3 { font-size: 34px; font-weight: 800; }
+  .meta { font-size: 18px; color: var(--gray-400); }
+  dl.prof { border: 2px solid var(--gray-200); border-radius: 10px; }
+  dl.prof div { display: flex; gap: 20px; padding: 12px 18px; border-top: 2px solid var(--gray-200); font-size: 20px; }
+  dl.prof div:first-child { border-top: 0; }
+  dl.prof dt { width: 120px; color: var(--gray-500); }
+  dl.prof dd { font-weight: 600; }
+  /* modal */
+  .dim { position: absolute; inset: 44px 0 0 0; background: rgba(17,24,39,.35); display: flex; align-items: center; justify-content: center; }
+  .modal { width: 600px; background: #fff; border-radius: 18px; overflow: hidden; }
+  .modal .mh { display: flex; align-items: center; gap: 16px; padding: 32px 36px 0; font-size: 28px; font-weight: 700; }
+  .modal .ic { width: 52px; height: 52px; border-radius: 10px; background: var(--blue-50); color: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .modal .mb { padding: 28px 36px; display: flex; flex-direction: column; gap: 14px; }
+  .modal label { font-size: 20px; font-weight: 700; }
+  .opt { display: flex; align-items: center; gap: 14px; border: 2px solid var(--gray-300); border-radius: 10px; padding: 14px 18px; font-size: 22px; }
+  .opt .r { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--gray-300); display: flex; align-items: center; justify-content: center; }
+  .opt.on { border-color: var(--blue); background: var(--blue-50); }
+  .opt.on .r { background: var(--blue); border-color: var(--blue); }
+  .opt.on .r::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+  .modal .hint { font-size: 18px; color: var(--gray-500); }
+  .modal .mf { border-top: 2px solid var(--gray-200); padding: 22px 36px; display: flex; justify-content: flex-end; gap: 16px; }
+  /* slack */
+  .slack { width: 760px; }
+  .slack .bar { background: var(--slack); border-color: var(--slack); }
+  .slack .bar span { color: #e9d5ff; }
+  .msg { display: flex; gap: 18px; padding: 28px 32px; }
+  .av { width: 56px; height: 56px; border-radius: 12px; background: var(--blue); color: #fff; font-weight: 800; font-size: 24px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .msg .who { font-size: 22px; font-weight: 700; }
+  .msg .who small { font-weight: 400; color: var(--gray-400); font-size: 18px; margin-left: 8px; }
+  .msg .txt { font-size: 22px; line-height: 1.6; margin-top: 6px; }
+  .msg a { color: #1264a3; font-weight: 600; }
+  .thread { border-left: 4px solid var(--gray-300); margin: 0 32px 28px 106px; padding: 6px 20px; font-size: 21px; line-height: 1.6; }
+  .arrow { font-size: 72px; color: var(--blue); font-weight: 800; }
+  .card { background: #fff; border: 2px solid var(--gray-200); border-radius: 20px; padding: 40px 44px; }
+  .card h4 { font-size: 30px; margin-bottom: 18px; }
+  .card ul { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .card li { font-size: 26px; line-height: 1.5; padding-left: 40px; position: relative; }
+  .card li::before { position: absolute; left: 0; font-weight: 800; }
+  .ok li::before { content: "○"; color: var(--blue); }
+  .ng li::before { content: "×"; color: var(--red); }
+  /* URL に #sN が付いているときは、そのシーンだけを余白なしで表示する（Chrome で 1 枚ずつ撮るため） */
+  body:has(.scene:target) { background: none; }
+  body:has(.scene:target) .scene:not(:target) { display: none; }
+  .scene:target { margin: 0; }
+</style>
+</head>
+<body>
+<!--
+  1 シーン = <section class="scene" id="sN">（1920x1080）。id の順に PNG と動画になる。
+  部品: .cap（STEP ラベル + 見出し + 説明）, .stage（モックを置く台）, .win + .bar（画面の枠）,
+        .btn / .btn.primary, .badge, .hl（オレンジの強調枠）, .card, .modal, .slack, .arrow
+  文言・ボタン名・ステータス名は必ず実装から写す。人名・会社名などは架空にする。
+  HyperFrames では .cap の子・.stage・.lrow・.card li・.menu・.note・.hl に動きが付くので、これらに transform を書かない。
+  シーンの中の要素に id を付けない。
+-->
+
+<section class="scene" id="s1" style="align-items:center;justify-content:center;text-align:center;gap:28px;background:var(--blue);color:#fff">
+  <div style="font-size:30px;font-weight:700;opacity:.85">{{サービス名・対象ユーザー}}</div>
+  <div style="font-size:96px;font-weight:800">{{機能名}}</div>
+  <div style="font-size:34px;opacity:.9">{{一言で何ができるか}}</div>
+</section>
+
+<section class="scene" id="s2">
+  <div class="cap"><span class="step">STEP 1</span>
+    <h2>{{この画面でやること}}</h2>
+    <p>{{補足を 1 文}}</p></div>
+  <div class="stage">
+    <div class="win" style="width:1200px;height:640px">
+      <div class="bar"><i></i><i></i><i></i><span>{{画面名}}</span></div>
+      <div style="padding:36px 44px;display:flex;flex-direction:column;gap:22px">
+        <div class="head"><h3>{{見出し}}</h3><span class="btn sm hl">{{押すボタン}}</span></div>
+        <div class="ph" style="width:70%"></div><div class="ph" style="width:50%"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s3">
+  <div class="cap"><span class="step">{{条件}}</span><h2>{{条件の要約}}</h2></div>
+  <div class="stage" style="align-items:flex-start;padding-top:64px">
+    <div class="card ok" style="width:780px"><h4>できる</h4><ul><li>{{条件}}</li></ul></div>
+    <div class="card ng" style="width:780px"><h4>できない</h4><ul><li>{{条件}}</li></ul></div>
+  </div>
+</section>
+</body>
+</html>

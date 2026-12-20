@@ -8,7 +8,7 @@ import unicodedata
 
 SESSIONS_DIR = os.path.expanduser("~/.claude/sessions")
 IDX_FILE = "/tmp/sketchybar_claude_idx"
-MAX_COLS = 16
+MAX_COLS = 13
 
 def pid_alive(pid):
     try:

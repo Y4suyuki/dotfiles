@@ -22,6 +22,7 @@ ROTATION = [
     ("eth", "󰡪", "0xffb4befe", "crypto"),
     ("sp500", "ES", "0xff89b4fa", "future"),
     ("topix", "TPX", "0xfff38ba8", "future"),
+    ("usdjpy", "$", "0xffa6e3a1", "fx"),
 ]
 
 def fetch_json(url):
@@ -142,7 +143,13 @@ except Exception:
 
 info = data_map.get(key)
 is_stale = stale_map.get(key, False)
-if not info or info.get("price") is None:
+if kind == "fx":
+    if info is None:
+        m_label, m_color = "¥--", "0xff6c7086"
+    else:
+        m_label = f"¥{float(info):.1f}"
+        m_color = "0xff6c7086" if is_stale else "0xffcdd6f4"
+elif not info or info.get("price") is None:
     m_label, m_color = "--", "0xff6c7086"
 else:
     price = info["price"]
@@ -156,13 +163,6 @@ else:
         m_label = price_str
         m_color = "0xff6c7086" if is_stale else "0xffcdd6f4"
 
-usdjpy = data_map.get("usdjpy")
-if usdjpy is None:
-    fx_label, fx_color = "¥--", "0xff6c7086"
-else:
-    fx_label = f"¥{usdjpy:.1f}"
-    fx_color = "0xff6c7086" if stale_map.get("usdjpy", False) else "0xffcdd6f4"
-
 subprocess.run(
     [
         "sketchybar",
@@ -171,9 +171,6 @@ subprocess.run(
         f"icon.color={icon_color}",
         f"label={m_label}",
         f"label.color={m_color}",
-        "--set", "usdjpy",
-        f"label={fx_label}",
-        f"label.color={fx_color}",
     ],
     check=False,
 )

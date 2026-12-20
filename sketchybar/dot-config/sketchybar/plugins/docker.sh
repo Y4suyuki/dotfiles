@@ -10,7 +10,7 @@ import time
 
 STATE_FILE = "/tmp/sketchybar_docker_state.json"
 POLL_INTERVAL = 10
-MAX_LEN = 18
+MAX_LEN = 15
 
 now = time.time()
 state = {"last_poll": 0, "status": "off", "names": [], "idx": 0}

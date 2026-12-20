@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 CACHE_FILE = "/tmp/sketchybar_news_cache.json"
 URL_FILE = "/tmp/sketchybar_news_url"
 POLL_INTERVAL = 600
-MAX_COLS = 36
+MAX_COLS = 34
 PER_FEED = 6
 
 EN_FEEDS = [

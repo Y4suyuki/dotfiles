@@ -11,7 +11,7 @@ DAEMON_JSON = os.path.join(DAEMON_DIR, "daemon.json")
 STORES_DIR = os.path.join(DAEMON_DIR, "cursor_agent_stores")
 SESSIONS_DIR = os.path.join(DAEMON_DIR, "sessions")
 IDX_FILE = "/tmp/sketchybar_grok_idx"
-MAX_COLS = 16
+MAX_COLS = 13
 ACTIVE_WINDOW_SEC = 30
 
 def pid_alive(pid):

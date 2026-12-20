@@ -50,7 +50,7 @@ sketchybar --add item claude left \
   --set claude \
     icon="󰚩" \
     icon.color=0xfffab387 \
-    width=250 \
+    width=220 \
     update_freq=3 \
     script="$PLUGIN_DIR/claude.sh" \
   --subscribe claude claude_update
@@ -59,22 +59,23 @@ sketchybar --add item grok left \
   --set grok \
     icon="󰘦" \
     icon.color=0xff89b4fa \
-    width=240 \
+    width=210 \
     update_freq=5 \
     script="$PLUGIN_DIR/grok.sh" \
   --subscribe grok grok_update
 
-# Center: Rotating EN/JP financial news (click to open in browser)
+# Center: Rotating EN/JP financial news (wide display only; click to open in browser)
 sketchybar --add item news center \
   --set news \
+    display=1 \
     icon="󰎕" \
     icon.color=0xfff9e2af \
-    width=360 \
+    width=340 \
     update_freq=10 \
     script="$PLUGIN_DIR/news.sh" \
     click_script='URL=$(cat /tmp/sketchybar_news_url 2>/dev/null); [ -n "$URL" ] && open "$URL"'
 
-# Right (added right-to-left): Clock, IME, USD/JPY, Market (BTC/ETH/ES/TPX), Memory, CPU, Docker
+# Right (added right-to-left): Clock, IME, Market (BTC/ETH/ES/TPX/USDJPY), Memory, CPU, Docker
 sketchybar --add item clock right \
   --set clock \
     icon="󰥔" \
@@ -89,11 +90,6 @@ sketchybar --add item ime right \
     update_freq=5 \
     script="$PLUGIN_DIR/ime.sh" \
   --subscribe ime input_change front_app_switched
-
-sketchybar --add item usdjpy right \
-  --set usdjpy \
-    icon="$" \
-    icon.color=0xffa6e3a1
 
 sketchybar --add item market right \
   --set market \
@@ -121,7 +117,7 @@ sketchybar --add item docker right \
   --set docker \
     icon="󰡨" \
     icon.color=0xff89dceb \
-    width=210 \
+    width=190 \
     update_freq=3 \
     script="$PLUGIN_DIR/docker.sh"
 

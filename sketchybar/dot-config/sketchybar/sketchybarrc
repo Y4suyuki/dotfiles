@@ -50,6 +50,7 @@ sketchybar --add item claude left \
   --set claude \
     icon="󰚩" \
     icon.color=0xfffab387 \
+    width=250 \
     update_freq=3 \
     script="$PLUGIN_DIR/claude.sh" \
   --subscribe claude claude_update
@@ -58,6 +59,7 @@ sketchybar --add item grok left \
   --set grok \
     icon="󰘦" \
     icon.color=0xff89b4fa \
+    width=240 \
     update_freq=5 \
     script="$PLUGIN_DIR/grok.sh" \
   --subscribe grok grok_update
@@ -67,6 +69,7 @@ sketchybar --add item news center \
   --set news \
     icon="󰎕" \
     icon.color=0xfff9e2af \
+    width=360 \
     update_freq=10 \
     script="$PLUGIN_DIR/news.sh" \
     click_script='URL=$(cat /tmp/sketchybar_news_url 2>/dev/null); [ -n "$URL" ] && open "$URL"'
@@ -96,6 +99,7 @@ sketchybar --add item market right \
   --set market \
     icon="󰠓" \
     icon.color=0xfff9e2af \
+    width=150 \
     update_freq=4 \
     script="$PLUGIN_DIR/crypto.sh"
 
@@ -117,6 +121,7 @@ sketchybar --add item docker right \
   --set docker \
     icon="󰡨" \
     icon.color=0xff89dceb \
+    width=210 \
     update_freq=3 \
     script="$PLUGIN_DIR/docker.sh"
 

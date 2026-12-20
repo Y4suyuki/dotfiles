@@ -4,13 +4,14 @@ OUT=$(/usr/bin/python3 - <<'PY'
 import json
 import os
 import time
+import unicodedata
 
 DAEMON_DIR = os.path.expanduser("~/.grok/agent-host-daemon")
 DAEMON_JSON = os.path.join(DAEMON_DIR, "daemon.json")
 STORES_DIR = os.path.join(DAEMON_DIR, "cursor_agent_stores")
 SESSIONS_DIR = os.path.join(DAEMON_DIR, "sessions")
 IDX_FILE = "/tmp/sketchybar_grok_idx"
-MAX_LEN = 18
+MAX_COLS = 16
 ACTIVE_WINDOW_SEC = 30
 
 def pid_alive(pid):
@@ -22,10 +23,16 @@ def pid_alive(pid):
     except Exception:
         return False
 
-def truncate(text, max_len):
-    if len(text) <= max_len:
-        return text
-    return text[: max_len - 1] + "…"
+def truncate(text, max_cols):
+    cols = 0
+    buf = []
+    for ch in text:
+        w = 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
+        if cols + w > max_cols - 1:
+            return "".join(buf) + "…"
+        buf.append(ch)
+        cols += w
+    return text
 
 daemon_running = False
 try:
@@ -87,7 +94,7 @@ else:
     except Exception:
         pass
 
-    title = truncate(cur["title"], MAX_LEN)
+    title = truncate(cur["title"], MAX_COLS)
     if active_count > 0:
         label = f"Grok({count}·{active_count}▶): {title}"
         color = "0xff89b4fa"

@@ -4,10 +4,11 @@ OUT=$(/usr/bin/python3 - <<'PY'
 import glob
 import json
 import os
+import unicodedata
 
 SESSIONS_DIR = os.path.expanduser("~/.claude/sessions")
 IDX_FILE = "/tmp/sketchybar_claude_idx"
-MAX_LEN = 18
+MAX_COLS = 16
 
 def pid_alive(pid):
     try:
@@ -18,10 +19,16 @@ def pid_alive(pid):
     except Exception:
         return False
 
-def truncate(text, max_len):
-    if len(text) <= max_len:
-        return text
-    return text[: max_len - 1] + "…"
+def truncate(text, max_cols):
+    cols = 0
+    buf = []
+    for ch in text:
+        w = 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
+        if cols + w > max_cols - 1:
+            return "".join(buf) + "…"
+        buf.append(ch)
+        cols += w
+    return text
 
 sessions = []
 for path in glob.glob(os.path.join(SESSIONS_DIR, "*.json")):
@@ -69,7 +76,7 @@ else:
     except Exception:
         pass
 
-    name = truncate(cur["name"], MAX_LEN)
+    name = truncate(cur["name"], MAX_COLS)
     if active_count > 0:
         label = f"Claude({count}·{active_count}▶): {name}"
         color = "0xfffab387"

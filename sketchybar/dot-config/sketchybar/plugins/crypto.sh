@@ -3,18 +3,24 @@
 /usr/bin/python3 - <<'PY'
 import json
 import subprocess
-import urllib.request
+import urllib.parse
 
 CACHE_FILE = "/tmp/sketchybar_crypto_cache.json"
 COINS = [
     ("btc", "bitcoin", "BTC-USD"),
     ("eth", "ethereum", "ETH-USD"),
 ]
+FUTURES = [
+    ("sp500", "ES=F"),
+    ("topix", "TPY=F"),
+]
 
 def fetch_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "sketchybar-crypto/1.0"})
-    with urllib.request.urlopen(req, timeout=5) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    raw = subprocess.check_output(
+        ["/usr/bin/curl", "-fsS", "-m", "5", "-A", "Mozilla/5.0", url],
+        stderr=subprocess.DEVNULL,
+    )
+    return json.loads(raw.decode("utf-8"))
 
 cached = {}
 try:
@@ -54,7 +60,7 @@ for item, _, cb_pair in COINS:
         except Exception:
             pass
 
-if not results:
+if not any(item in results for item, _, _ in COINS):
     crypto_stale = True
     for item, _, _ in COINS:
         if item in cached:
@@ -86,6 +92,29 @@ elif "usdjpy" in cached:
     usdjpy = cached["usdjpy"]
     fx_stale = True
 
+# Futures (S&P 500 ES=F, TOPIX TPY=F): Yahoo Finance chart API
+futures_stale = {}
+for item, sym in FUTURES:
+    try:
+        q = urllib.parse.quote(sym, safe="")
+        data = fetch_json(
+            f"https://query1.finance.yahoo.com/v8/finance/chart/{q}?range=1d&interval=5m"
+        )
+        meta = data["chart"]["result"][0]["meta"]
+        price = meta.get("regularMarketPrice")
+        prev = meta.get("chartPreviousClose") or meta.get("previousClose")
+        if price is not None:
+            price = float(price)
+            change = ((price - float(prev)) / float(prev) * 100.0) if prev else None
+            results[item] = {"price": price, "change": change}
+            futures_stale[item] = False
+            continue
+    except Exception:
+        pass
+    if item in cached:
+        results[item] = cached[item]
+        futures_stale[item] = True
+
 if results:
     merged = dict(cached)
     merged.update(results)
@@ -96,11 +125,11 @@ if results:
         pass
 
 cmd = ["sketchybar"]
+
 for item, _, _ in COINS:
     info = results.get(item)
     if not info or info.get("price") is None:
-        label = f"{item.upper()}: --"
-        color = "0xff6c7086"
+        label, color = f"{item.upper()}: --", "0xff6c7086"
     else:
         price = info["price"]
         change = info.get("change")
@@ -115,13 +144,28 @@ for item, _, _ in COINS:
     cmd.extend(["--set", item, f"label={label}", f"label.color={color}"])
 
 if usdjpy is None:
-    fx_label = "¥--"
-    fx_color = "0xff6c7086"
+    fx_label, fx_color = "¥--", "0xff6c7086"
 else:
     fx_label = f"¥{usdjpy:.1f}"
     fx_color = "0xff6c7086" if fx_stale else "0xffcdd6f4"
-
 cmd.extend(["--set", "usdjpy", f"label={fx_label}", f"label.color={fx_color}"])
+
+for item, _ in FUTURES:
+    info = results.get(item)
+    if not info or info.get("price") is None:
+        label, color = "--", "0xff6c7086"
+    else:
+        price = info["price"]
+        change = info.get("change")
+        price_str = f"{price:,.1f}"
+        if change is not None:
+            sign = "+" if change >= 0 else ""
+            label = f"{price_str} {sign}{change:.1f}%"
+            color = "0xff6c7086" if futures_stale.get(item) else ("0xffa6e3a1" if change >= 0 else "0xfff38ba8")
+        else:
+            label = price_str
+            color = "0xff6c7086" if futures_stale.get(item) else "0xffcdd6f4"
+    cmd.extend(["--set", item, f"label={label}", f"label.color={color}"])
 
 subprocess.run(cmd, check=False)
 PY

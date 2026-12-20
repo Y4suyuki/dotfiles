@@ -44,10 +44,10 @@ names = state["names"]
 count = len(names)
 
 if state["status"] == "off":
-    label = "docker: off"
+    label = "off"
     color = "0xff6c7086"
 elif count == 0:
-    label = "docker(0)"
+    label = "0"
     color = "0xffa6adc8"
 else:
     idx = state.get("idx", 0) % count
@@ -56,7 +56,7 @@ else:
         head = MAX_LEN * 2 // 5
         tail = MAX_LEN - 1 - head
         name = f"{name[:head]}…{name[-tail:]}"
-    label = f"docker({count}): {name}"
+    label = f"({count}) {name}"
     color = "0xff89dceb"
     state["idx"] = (idx + 1) % count
 

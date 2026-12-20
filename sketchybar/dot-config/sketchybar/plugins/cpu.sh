@@ -21,4 +21,4 @@ if [ "$CPU_PCT" != "--" ]; then
   fi
 fi
 
-sketchybar --set "$NAME" label="CPU: ${CPU_PCT}%" label.color="$COLOR"
+sketchybar --set "$NAME" label="${CPU_PCT}%" label.color="$COLOR"

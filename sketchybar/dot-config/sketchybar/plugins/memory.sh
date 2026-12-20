@@ -37,4 +37,4 @@ elif [ "$MEM_PCT" -ge 80 ] 2>/dev/null; then
   COLOR="0xfff9e2af"
 fi
 
-sketchybar --set "$NAME" label="Mem: $MEM_STR" label.color="$COLOR"
+sketchybar --set "$NAME" label="$MEM_STR" label.color="$COLOR"

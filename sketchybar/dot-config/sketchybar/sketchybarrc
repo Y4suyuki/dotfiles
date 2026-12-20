@@ -62,7 +62,7 @@ sketchybar --add item grok left \
     script="$PLUGIN_DIR/grok.sh" \
   --subscribe grok grok_update
 
-# Right (added right-to-left): Clock, IME, Memory, CPU, Docker
+# Right (added right-to-left): Clock, IME, BTC, Memory, CPU, Docker
 sketchybar --add item clock right \
   --set clock \
     icon="󰥔" \
@@ -77,6 +77,13 @@ sketchybar --add item ime right \
     update_freq=5 \
     script="$PLUGIN_DIR/ime.sh" \
   --subscribe ime input_change front_app_switched
+
+sketchybar --add item btc right \
+  --set btc \
+    icon="󰠓" \
+    icon.color=0xfff9e2af \
+    update_freq=300 \
+    script="$PLUGIN_DIR/btc.sh"
 
 sketchybar --add item memory right \
   --set memory \

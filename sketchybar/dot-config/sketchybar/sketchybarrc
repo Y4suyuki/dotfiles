@@ -33,6 +33,7 @@ sketchybar --default \
 
 # Custom events for optional hook-driven instant refreshes
 sketchybar --add event aerospace_workspace_change
+sketchybar --add event input_change 'AppleSelectedInputSourcesChangedNotification'
 sketchybar --add event claude_update
 sketchybar --add event grok_update
 
@@ -61,13 +62,21 @@ sketchybar --add item grok left \
     script="$PLUGIN_DIR/grok.sh" \
   --subscribe grok grok_update
 
-# Right (added right-to-left): Clock, Memory, CPU, Docker
+# Right (added right-to-left): Clock, IME, Memory, CPU, Docker
 sketchybar --add item clock right \
   --set clock \
     icon="󰥔" \
     icon.color=0xffb4befe \
     update_freq=30 \
     script="$PLUGIN_DIR/clock.sh"
+
+sketchybar --add item ime right \
+  --set ime \
+    icon="󰌌" \
+    icon.color=0xfff5c2e7 \
+    update_freq=5 \
+    script="$PLUGIN_DIR/ime.sh" \
+  --subscribe ime input_change front_app_switched
 
 sketchybar --add item memory right \
   --set memory \

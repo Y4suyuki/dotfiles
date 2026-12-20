@@ -32,10 +32,19 @@ sketchybar --default \
   padding_right=4
 
 # Custom events for optional hook-driven instant refreshes
+sketchybar --add event aerospace_workspace_change
 sketchybar --add event claude_update
 sketchybar --add event grok_update
 
-# Left: AI agent sessions (Claude Code & Grok Build)
+# Left: AeroSpace display/workspaces + AI agent sessions (Claude Code & Grok Build)
+sketchybar --add item aerospace left \
+  --set aerospace \
+    icon="󰍹" \
+    icon.color=0xffcba6f7 \
+    update_freq=5 \
+    script="$PLUGIN_DIR/aerospace.sh" \
+  --subscribe aerospace aerospace_workspace_change
+
 sketchybar --add item claude left \
   --set claude \
     icon="󰚩" \

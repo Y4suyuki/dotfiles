@@ -16,8 +16,15 @@ def fetch_json(url):
     with urllib.request.urlopen(req, timeout=5) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
+cached = {}
+try:
+    with open(CACHE_FILE, "r", encoding="utf-8") as f:
+        cached = json.load(f)
+except Exception:
+    pass
+
 results = {}
-stale = False
+crypto_stale = False
 
 # Primary: single CoinGecko call for both BTC and ETH
 try:
@@ -47,19 +54,46 @@ for item, _, cb_pair in COINS:
         except Exception:
             pass
 
-if results:
+if not results:
+    crypto_stale = True
+    for item, _, _ in COINS:
+        if item in cached:
+            results[item] = cached[item]
+
+# USD/JPY: Coinbase exchange rates with open.er-api.com fallback
+usdjpy = None
+fx_stale = False
+try:
+    data = fetch_json("https://api.coinbase.com/v2/exchange-rates?currency=USD")
+    jpy = ((data.get("data") or {}).get("rates") or {}).get("JPY")
+    if jpy is not None:
+        usdjpy = float(jpy)
+except Exception:
+    pass
+
+if usdjpy is None:
     try:
-        with open(CACHE_FILE, "w", encoding="utf-8") as f:
-            json.dump(results, f)
+        data = fetch_json("https://open.er-api.com/v6/latest/USD")
+        jpy = (data.get("rates") or {}).get("JPY")
+        if jpy is not None:
+            usdjpy = float(jpy)
     except Exception:
         pass
-else:
-    stale = True
+
+if usdjpy is not None:
+    results["usdjpy"] = usdjpy
+elif "usdjpy" in cached:
+    usdjpy = cached["usdjpy"]
+    fx_stale = True
+
+if results:
+    merged = dict(cached)
+    merged.update(results)
     try:
-        with open(CACHE_FILE, "r", encoding="utf-8") as f:
-            results = json.load(f)
+        with open(CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump(merged, f)
     except Exception:
-        results = {}
+        pass
 
 cmd = ["sketchybar"]
 for item, _, _ in COINS:
@@ -74,11 +108,20 @@ for item, _, _ in COINS:
         if change is not None:
             sign = "+" if change >= 0 else ""
             label = f"{price_str} {sign}{change:.1f}%"
-            color = "0xff6c7086" if stale else ("0xffa6e3a1" if change >= 0 else "0xfff38ba8")
+            color = "0xff6c7086" if crypto_stale else ("0xffa6e3a1" if change >= 0 else "0xfff38ba8")
         else:
             label = price_str
-            color = "0xff6c7086" if stale else "0xfff9e2af"
+            color = "0xff6c7086" if crypto_stale else "0xfff9e2af"
     cmd.extend(["--set", item, f"label={label}", f"label.color={color}"])
+
+if usdjpy is None:
+    fx_label = "¥--"
+    fx_color = "0xff6c7086"
+else:
+    fx_label = f"¥{usdjpy:.1f}"
+    fx_color = "0xff6c7086" if fx_stale else "0xffcdd6f4"
+
+cmd.extend(["--set", "usdjpy", f"label={fx_label}", f"label.color={fx_color}"])
 
 subprocess.run(cmd, check=False)
 PY

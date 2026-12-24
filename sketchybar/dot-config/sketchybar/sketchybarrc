@@ -1,0 +1,124 @@
+#!/bin/sh
+
+PLUGIN_DIR="$HOME/.config/sketchybar/plugins"
+
+# Swaybar-inspired minimal dark bar
+sketchybar --bar \
+  height=32 \
+  color=0xe61e1e2e \
+  position=top \
+  sticky=on \
+  topmost=window \
+  notch_width=200 \
+  padding_left=10 \
+  padding_right=10 \
+  blur_radius=20
+
+# Default item styling
+sketchybar --default \
+  updates=when_shown \
+  icon.font="Hack Nerd Font Mono:Bold:13.0" \
+  icon.color=0xffcdd6f4 \
+  icon.padding_left=6 \
+  icon.padding_right=4 \
+  label.font="Hack Nerd Font Mono:Regular:13.0" \
+  label.color=0xffcdd6f4 \
+  label.padding_left=4 \
+  label.padding_right=8 \
+  background.color=0x26cdd6f4 \
+  background.corner_radius=6 \
+  background.height=24 \
+  padding_left=4 \
+  padding_right=4
+
+# Custom events for optional hook-driven instant refreshes
+sketchybar --add event aerospace_workspace_change
+sketchybar --add event input_change 'AppleSelectedInputSourcesChangedNotification'
+sketchybar --add event claude_update
+sketchybar --add event grok_update
+
+# Left: AeroSpace display/workspaces + AI agent sessions (Claude Code & Grok Build)
+sketchybar --add item aerospace left \
+  --set aerospace \
+    icon="󰍹" \
+    icon.color=0xffcba6f7 \
+    update_freq=5 \
+    script="$PLUGIN_DIR/aerospace.sh" \
+  --subscribe aerospace aerospace_workspace_change
+
+sketchybar --add item claude left \
+  --set claude \
+    icon="󰚩" \
+    icon.color=0xfffab387 \
+    width=220 \
+    update_freq=3 \
+    script="$PLUGIN_DIR/claude.sh" \
+  --subscribe claude claude_update
+
+sketchybar --add item grok left \
+  --set grok \
+    icon="󰘦" \
+    icon.color=0xff89b4fa \
+    width=210 \
+    update_freq=5 \
+    script="$PLUGIN_DIR/grok.sh" \
+  --subscribe grok grok_update
+
+# Center: Rotating EN/JP financial news (wide display only; click to open in browser)
+sketchybar --add item news center \
+  --set news \
+    display=1 \
+    icon="󰎕" \
+    icon.color=0xfff9e2af \
+    width=340 \
+    update_freq=10 \
+    script="$PLUGIN_DIR/news.sh" \
+    click_script='URL=$(cat /tmp/sketchybar_news_url 2>/dev/null); [ -n "$URL" ] && open "$URL"'
+
+# Right (added right-to-left): Clock, IME, Market (BTC/ETH/ES/TPX/USDJPY), Memory, CPU, Docker
+sketchybar --add item clock right \
+  --set clock \
+    icon="󰥔" \
+    icon.color=0xffb4befe \
+    update_freq=30 \
+    script="$PLUGIN_DIR/clock.sh"
+
+sketchybar --add item ime right \
+  --set ime \
+    icon="󰌌" \
+    icon.color=0xfff5c2e7 \
+    update_freq=5 \
+    script="$PLUGIN_DIR/ime.sh" \
+  --subscribe ime input_change front_app_switched
+
+sketchybar --add item market right \
+  --set market \
+    icon="󰠓" \
+    icon.color=0xfff9e2af \
+    width=150 \
+    update_freq=4 \
+    script="$PLUGIN_DIR/crypto.sh"
+
+sketchybar --add item memory right \
+  --set memory \
+    icon="󰍛" \
+    icon.color=0xff94e2d5 \
+    update_freq=5 \
+    script="$PLUGIN_DIR/memory.sh"
+
+sketchybar --add item cpu right \
+  --set cpu \
+    icon="󰻠" \
+    icon.color=0xffa6e3a1 \
+    update_freq=5 \
+    script="$PLUGIN_DIR/cpu.sh"
+
+sketchybar --add item docker right \
+  --set docker \
+    icon="󰡨" \
+    icon.color=0xff89dceb \
+    width=190 \
+    update_freq=3 \
+    script="$PLUGIN_DIR/docker.sh"
+
+sketchybar --update

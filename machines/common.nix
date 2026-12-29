@@ -3,6 +3,7 @@
 {
   # Bootloader (overridable per host if needed)
   boot.loader.systemd-boot.enable = lib.mkDefault true;
+  boot.loader.systemd-boot.configurationLimit = lib.mkDefault 10;
   boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
 
   # Networking
@@ -51,6 +52,12 @@
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
     auto-optimise-store = true;
+  };
+
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
   };
 
   environment.systemPackages = with pkgs; [

@@ -11,6 +11,7 @@ nixpkgs.lib.nixosSystem {
     {
       home-manager.useGlobalPkgs = true;
       home-manager.useUserPackages = true;
+      home-manager.backupFileExtension = "backup";
       home-manager.users.${user} = import ../users/${user}/home-manager.nix;
       home-manager.extraSpecialArgs = { inherit inputs; currentSystemName = name; };
     }

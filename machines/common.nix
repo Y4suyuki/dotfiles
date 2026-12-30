@@ -125,6 +125,10 @@
       noto-fonts-cjk-sans
       noto-fonts-cjk-serif
       noto-fonts-color-emoji
+      # Emacs Org-mode & icon fonts
+      vollkorn
+      (google-fonts.override { fonts = [ "KleeOne" ]; })
+      emacs-all-the-icons-fonts
     ];
     fontconfig.defaultFonts = {
       sansSerif = [ "Noto Sans" "Noto Sans CJK JP" ];

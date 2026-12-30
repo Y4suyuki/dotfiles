@@ -1,5 +1,23 @@
-{ pkgs, ... }: {
+{ pkgs, ... }:
+let
+  lspBridgePython = pkgs.python3.withPackages (ps: with ps; [
+    epc
+    orjson
+    sexpdata
+    six
+    setuptools
+    paramiko
+    rapidfuzz
+    watchdog
+    packaging
+  ]);
+in
+{
   programs.home-manager.enable = true;
+
+  home.sessionVariables = {
+    LSP_BRIDGE_PYTHON_COMMAND = "${lspBridgePython}/bin/python3";
+  };
 
   programs.fish = {
     enable = true;
@@ -89,6 +107,19 @@
     ];
   };
 
+  programs.emacs = {
+    enable = true;
+    extraPackages = epkgs: [
+      epkgs.treesit-grammars.with-all-grammars
+    ];
+  };
+
+  home.file = {
+    ".emacs.d/init.el".text = builtins.readFile ../../emacs/dot-emacs.d/init.el;
+    ".emacs.d/lsp-langserver".source = ../../emacs/dot-emacs.d/lsp-langserver;
+    ".emacs.d/snippets".source = ../../emacs/dot-emacs.d/snippets;
+  };
+
   programs.neovim = {
     enable = true;
     defaultEditor = true;
@@ -115,8 +146,8 @@
   xdg.configFile."nvim/lua".source = ../../nvim/dot-config/nvim/lua;
 
   home.packages = with pkgs; [
+    lspBridgePython
     atool
-    emacs
     eza
     fd
     ffmpeg
@@ -141,6 +172,7 @@
     terraform-ls
     tmux
     tree
+    typescript-language-server
     uv
     weechat
     yamlfmt

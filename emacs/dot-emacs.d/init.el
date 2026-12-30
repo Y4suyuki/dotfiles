@@ -2,8 +2,6 @@
 
 ;; Keep Emacs's auto-generated custom settings out of read-only Nix init.el.
 (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
-(when (file-exists-p custom-file)
-  (load custom-file))
 
 ;; Configure package archives so `:ensure t` packages in myemacs resolve cleanly.
 (require 'package)
@@ -26,3 +24,7 @@
         (when (boundp 'org-agenda-files)
           (setq org-agenda-files (seq-filter #'file-exists-p org-agenda-files))))
     (message "myemacs init.el not found at %s" myemacs-init)))
+
+;; Load custom.el after package-initialize so saved MELPA themes are on load-path.
+(when (file-exists-p custom-file)
+  (load custom-file))

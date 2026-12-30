@@ -1,4 +1,4 @@
-{ pkgs, currentSystemName, ... }:
+{ config, pkgs, currentSystemName, ... }:
 let
   barFontSizes = {
     thinkpad-p14s = 10;
@@ -26,6 +26,10 @@ in
     enable = true;
     client.enable = true;
   };
+  systemd.user.sessionVariables = config.home.sessionVariables;
+  systemd.user.services.emacs.Service.Environment = [
+    "LSP_BRIDGE_PYTHON_COMMAND=${config.home.sessionVariables.LSP_BRIDGE_PYTHON_COMMAND}"
+  ];
 
   programs.ghostty = {
     enable = true;

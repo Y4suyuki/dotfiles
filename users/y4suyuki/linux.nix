@@ -38,6 +38,21 @@ in
 
   services.mako.enable = true;
 
+  # Syncthing (outbound-only laptop config: zero inbound firewall ports, no LAN broadcasts, no UPnP)
+  services.syncthing = {
+    enable = true;
+    guiAddress = "127.0.0.1:8384";
+    overrideDevices = false;
+    overrideFolders = false;
+    settings.options = {
+      localAnnounceEnabled = false;
+      natEnabled = false;
+      globalAnnounceEnabled = true;
+      relaysEnabled = true;
+      urAccepted = -1;
+    };
+  };
+
   home.packages = with pkgs; [
     (google-chrome.override {
       commandLineArgs = [

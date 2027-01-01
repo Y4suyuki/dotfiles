@@ -4,6 +4,7 @@
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    skills-catalog.url = "path:./skills";
   };
 
   outputs = { nixpkgs, ... }@inputs:

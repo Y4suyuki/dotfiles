@@ -15,7 +15,7 @@
     hunk = {
       url = "github:modem-dev/hunk";
     };
-    skills-catalog.url = "path:./skills";
+    skills-catalog.url = "path:../skills";
   };
 
   outputs = inputs@{ self, nixpkgs, codex, darwin, home-manager, ... }:

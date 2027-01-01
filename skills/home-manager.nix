@@ -28,7 +28,6 @@
     skills.enable = [
       "cosense"
       "cross-team-pm"
-      "daily-report"
       "feature-video"
       "i-have-adhd"
       "pr-brief"

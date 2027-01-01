@@ -15,6 +15,8 @@ in
 {
   programs.home-manager.enable = true;
 
+  programs.agent-skills.enable = true;
+
   home.sessionVariables = {
     LSP_BRIDGE_PYTHON_COMMAND = "${lspBridgePython}/bin/python3";
   };

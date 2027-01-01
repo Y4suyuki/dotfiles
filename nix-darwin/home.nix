@@ -9,7 +9,11 @@
 
   programs.home-manager.enable = true;
 
-  programs.agent-skills.enable = true;
+  programs.agent-skills = {
+    enable = true;
+    # Provided by codex.homeModules.default (work macOS only).
+    skills.enable = [ "daily-report" ];
+  };
 
   # Minimal fish config — aliases, abbrs, and prompt tools.
   # (No home.packages yet — those come later to avoid collisions with codex.)

@@ -329,11 +329,11 @@
         "i-have-adhd": "i-have-adhd"
       },
       "locked": {
-        "path": "./skills",
+        "path": "../skills",
         "type": "path"
       },
       "original": {
-        "path": "./skills",
+        "path": "../skills",
         "type": "path"
       },
       "parent": []

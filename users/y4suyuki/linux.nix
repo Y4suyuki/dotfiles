@@ -60,6 +60,10 @@ in
         "--wayland-text-input-version=3"
       ];
     })
+    (discord.override {
+      disableUpdates = true;
+      commandLineArgs = "--enable-wayland-ime --wayland-text-input-version=3";
+    })
     i3status
     antigravity-ide
     antigravity-hub

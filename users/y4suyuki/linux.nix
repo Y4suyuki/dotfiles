@@ -14,6 +14,123 @@ let
       else
         throw "${file} no longer contains '${r.from}'; update users/y4suyuki/linux.nix"
     ) text replacements;
+
+  i3statusTicker = pkgs.writers.writePython3Bin "i3status-ticker" { doCheck = false; } ''
+    import json
+    import signal
+    import subprocess
+    import sys
+    import threading
+    import time
+
+    TICKER_WIDTHS = {
+        "ipv6": 16,
+        "wireless": 20,
+    }
+    INTERVAL = 0.4
+    GAP = "   "
+
+    latest = None
+    lock = threading.Lock()
+    ready = threading.Event()
+    stop = threading.Event()
+
+
+    def scroll_text(text, width, step, prefix=""):
+        inner_width = max(1, width - len(prefix))
+        body = text[len(prefix):] if prefix and text.startswith(prefix) else text
+        actual_prefix = prefix if prefix and text.startswith(prefix) else ""
+        if len(body) <= inner_width:
+            return actual_prefix + body.ljust(inner_width)
+        loop = body + GAP
+        idx = step % len(loop)
+        doubled = loop + loop
+        return actual_prefix + doubled[idx:idx + inner_width]
+
+
+    def reader(proc):
+        global latest
+        for raw in proc.stdout:
+            line = raw.strip()
+            if not line:
+                continue
+            if line.startswith(","):
+                line = line[1:]
+            try:
+                blocks = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            with lock:
+                latest = blocks
+            ready.set()
+        stop.set()
+
+
+    def main():
+        proc = subprocess.Popen(
+            ["${pkgs.i3status}/bin/i3status"],
+            stdout=subprocess.PIPE,
+            text=True,
+            bufsize=1,
+        )
+
+        def handle_signal(_signum, _frame):
+            stop.set()
+
+        signal.signal(signal.SIGTERM, handle_signal)
+        signal.signal(signal.SIGINT, handle_signal)
+
+        try:
+            header = proc.stdout.readline()
+            array_open = proc.stdout.readline()
+            if not header or not array_open:
+                return
+            sys.stdout.write(header)
+            sys.stdout.write(array_open)
+            sys.stdout.flush()
+
+            t = threading.Thread(target=reader, args=(proc,), daemon=True)
+            t.start()
+
+            ready.wait(timeout=5.0)
+            step = 0
+            first = True
+            while not stop.is_set():
+                with lock:
+                    blocks = latest
+                if blocks is not None:
+                    out = []
+                    for block in blocks:
+                        b = dict(block)
+                        name = b.get("name")
+                        if name in TICKER_WIDTHS:
+                            w = TICKER_WIDTHS[name]
+                            prefix = "\uf1eb " if name == "wireless" else ""
+                            b["full_text"] = scroll_text(
+                                b.get("full_text", ""), w, step, prefix=prefix
+                            )
+                            b["min_width"] = "0" * w
+                            b["align"] = "left"
+                        out.append(b)
+                    sep = "" if first else ","
+                    sys.stdout.write(sep + json.dumps(out, ensure_ascii=False) + "\n")
+                    sys.stdout.flush()
+                    first = False
+                    step += 1
+                stop.wait(INTERVAL)
+        except BrokenPipeError:
+            pass
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+
+
+    if __name__ == "__main__":
+        main()
+  '';
 in
 {
   programs.fish.shellAbbrs = {
@@ -98,7 +215,7 @@ in
         }
         {
           from = ''status_command exec "$HOME/.config/sway/status.sh"'';
-          to = "status_command i3status";
+          to = "status_command ${i3statusTicker}/bin/i3status-ticker";
         }
       ]
     + ''

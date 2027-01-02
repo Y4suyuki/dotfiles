@@ -97,6 +97,7 @@
       wl-clipboard
       grim
       slurp
+      libnotify
       brightnessctl
       pulseaudio # provides pactl used by sway keybindings
       networkmanagerapplet

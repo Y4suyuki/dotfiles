@@ -212,8 +212,12 @@ bindsym $mod+r mode "resize"
     # Special keys to adjust brightness via brightnessctl
     bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
     bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
-    # Special key to take a screenshot with grim
-    bindsym Print exec grim
+    # Screenshots (grim + slurp + wl-copy, saved to ~/Pictures/Screenshots)
+    set $screenshot_region sh -c 'geom=$(slurp) || exit 0; dir="$HOME/Pictures/Screenshots"; mkdir -p "$dir"; file="$dir/$(date +%Y-%m-%d_%H-%M-%S).png"; grim -g "$geom" - | tee "$file" | wl-copy -t image/png && (command -v notify-send >/dev/null && notify-send "Screenshot copied" "$file" || true)'
+    set $screenshot_full sh -c 'dir="$HOME/Pictures/Screenshots"; mkdir -p "$dir"; file="$dir/$(date +%Y-%m-%d_%H-%M-%S).png"; grim - | tee "$file" | wl-copy -t image/png && (command -v notify-send >/dev/null && notify-send "Screenshot copied" "$file" || true)'
+    bindsym Print exec $screenshot_region
+    bindsym $mod+Shift+s exec $screenshot_region
+    bindsym Shift+Print exec $screenshot_full
 
 #
 # Status Bar:
